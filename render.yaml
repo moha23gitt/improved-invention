@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: zona-cero-salas
+    runtime: node
+    plan: free
+    buildCommand: node --check server.cjs
+    startCommand: node server.cjs

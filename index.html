@@ -1,0 +1,23 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zona Cero · Salas</title><style>*{box-sizing:border-box}body{background:#101c20;color:#efebdf;font:18px system-ui;margin:0}main{max-width:620px;margin:9vh auto;padding:24px}h1{font-size:48px;margin:0}button,input{font:inherit;padding:12px;border:1px solid #71898b;margin:5px 0;border-radius:4px}input{width:100%;background:#213237;color:white}button{background:#ffc176;cursor:pointer}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#111}li{padding:3px}</style>
+<main><h1>Zona Cero</h1><p>Puerto · Todos contra todos · Hasta 15 jugadores</p><form id="form"><label>Tu nombre<input id="nick" maxlength="20" required autofocus></label><button id="submit"></button></form><section id="room" hidden><label>Invitación<input readonly id="link"></label><button id="copy">Copiar enlace</button><h2 id="count"></h2><ul id="list"></ul><button id="play">Entrar al mapa</button></section><p id="msg" role="status"></p></main>
+<script>
+const $=id=>document.getElementById(id);
+let session,game,players=[];
+const code=new URLSearchParams(location.search).get('sala');
+$('submit').textContent=code?'Unirme a la sala':'Crear sala';
+async function api(path,data){const r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const out=await r.json();if(!r.ok)throw Object.assign(Error(out.error),{status:r.status});return out}
+$('form').onsubmit=async e=>{e.preventDefault();$('submit').disabled=true;try{
+ session=await api(code?'join':'create',{code,name:$('nick').value});$('form').hidden=true;$('room').hidden=false;
+ $('link').value=location.origin+'/?sala='+session.code;history.replaceState(null,'',$('link').value);poll()
+}catch(e){$('msg').textContent=e.message;$('submit').disabled=false}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('link').value);$('msg').textContent='Enlace copiado'}catch{$('link').select();$('msg').textContent='Pulsa Ctrl+C para copiar'}};
+$('play').onclick=()=>{game=document.createElement('iframe');game.src='/juego';game.title='Partida de Zona Cero';document.body.append(game)};
+async function poll(){try{
+ const win=game?.contentWindow;
+ const data=await api('sync',{...session,...win?.onlineSend?.()});players=data.players;
+ $('count').textContent='Sala · '+players.length+' / 15';$('list').replaceChildren(...players.map(p=>{const li=document.createElement('li');li.textContent=p.name+' · '+(p.state?'En partida':'En sala');return li}));
+ win?.onlineReceive?.(players,session.id)
+}catch(e){$('msg').textContent=e.message;if(e.status===403||e.status===404){game?.remove();$('room').hidden=true;return}}
+ setTimeout(poll,game?80:750)}
+addEventListener('pagehide',()=>{if(session)navigator.sendBeacon('/leave',JSON.stringify(session))})
+</script></html>

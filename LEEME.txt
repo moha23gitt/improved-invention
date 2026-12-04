@@ -1,0 +1,12 @@
+PUBLICAR UNA VEZ
+Extrae el ZIP. Sube todos los archivos a la raíz de un repositorio GitHub.
+En Render elige New > Blueprint, conecta ese repositorio y confirma el plan Free.
+Abre la URL HTTPS que Render asigna al servicio.
+
+JUGAR
+Escribe tu nombre, crea sala y copia su enlace. Cada amigo abre el enlace,
+escribe su nombre y pulsa Unirme a la sala y Entrar al mapa. Dentro del juego
+pulsa Desplegar. Todos usan Puerto. La sala es una partida continua con bajas
+y reapariciones. Tras cerrar todas las ventanas la sala caduca.
+El servicio gratuito puede tardar alrededor de un minuto en despertar.
+Las salas son temporales y se pierden al reiniciarse el servicio.

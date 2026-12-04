@@ -1,0 +1,1 @@
+{"name":"zona-cero-salas","version":"23.0.0","private":true,"scripts":{"start":"node server.cjs"}}
